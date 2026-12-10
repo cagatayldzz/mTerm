@@ -35,6 +35,13 @@ unimplemented = "deny"
 [profile.release]
 strip = "debuginfo"
 
+# The workspace crates keep line tables only (backtraces and panics still show file and line) and are split into 16 code units
+# instead of the 256 of an incremental build. Full debug information and 256 units made every crate's objects huge, and each
+# rebuild left about 256 more object files in `target`, which grew to hundreds of GB.
+[profile.dev]
+debug = "line-tables-only"
+codegen-units = 16
+
 # Dependencies (GPUI above all) build without debug info: smaller target directory, faster linking.
 [profile.dev.package."*"]
 debug = false

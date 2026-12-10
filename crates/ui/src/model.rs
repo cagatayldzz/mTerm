@@ -136,7 +136,13 @@ impl AppModel {
     cx.notify();
     Self::run_update_task(
       cx,
-      |_| mterm_updater::check(APP_VERSION),
+      |_| {
+        // Every check also clears the leftovers of updates that were downloaded but never installed (on this background thread).
+        if let Ok(app) = mterm_updater::current_app_bundle() {
+          mterm_updater::remove_stale_staging(&app, mterm_updater::STALE_AFTER);
+        }
+        mterm_updater::check(APP_VERSION)
+      },
       |_, _, _| {},
       |model, result, _| {
         model.update_checked = Some(SystemTime::now());
